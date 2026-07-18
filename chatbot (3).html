@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Asistente Comercial - Postelectras</title>
+<style>
+  :root {
+    --navy: #12121f;
+    --navy-2: #1a1a2e;
+    --gold: #f0c000;
+    --gold-dim: #7a6300;
+    --steel: #8a94a6;
+    --panel: #20213a;
+    --line: #33355a;
+    --ok: #35c98f;
+  }
+  * { margin:0; padding:0; box-sizing:border-box; }
+  html, body { height:100%; }
+  body {
+    font-family: 'Segoe UI', Arial, sans-serif;
+    background:
+      linear-gradient(180deg, var(--navy) 0%, var(--navy-2) 100%);
+    color:#eef0f5;
+    min-height:100vh;
+    display:flex;
+    flex-direction:column;
+  }
+
+  header {
+    display:flex; justify-content:space-between; align-items:center;
+    padding:18px 32px;
+    border-bottom:1px solid var(--line);
+  }
+  header .brand { display:flex; align-items:center; gap:10px; }
+  header .brand .mark {
+    width:34px; height:34px; border-radius:8px;
+    background: repeating-linear-gradient(135deg, var(--gold) 0 4px, transparent 4px 8px);
+    background-color: var(--navy-2);
+    border:2px solid var(--gold);
+  }
+  header .brand .name { font-weight:800; letter-spacing:0.5px; font-size:18px; }
+  header .brand .name span { color:var(--gold); }
+  header .tag { font-size:11px; color:var(--steel); letter-spacing:2px; text-transform:uppercase; }
+
+  .layout {
+    flex:1; display:flex; justify-content:center; padding:28px 20px 40px;
+  }
+  .stage { width:100%; max-width:720px; display:flex; flex-direction:column; gap:16px; }
+
+  .intro { text-align:center; padding: 8px 8px 6px; }
+  .intro .eyebrow {
+    display:inline-block; font-size:11px; letter-spacing:2px; text-transform:uppercase;
+    color:var(--navy); background:var(--gold); padding:5px 14px; border-radius:20px; font-weight:800;
+    margin-bottom:14px;
+  }
+  .intro h1 { font-size:26px; font-weight:800; margin-bottom:8px; }
+  .intro p { color:var(--steel); font-size:14px; max-width:480px; margin:0 auto; line-height:1.5; }
+
+  #config {
+    background:var(--panel); border:1px solid var(--line); border-radius:14px;
+    padding:18px 20px; display:flex; gap:10px; align-items:center; flex-wrap:wrap;
+  }
+  #config .lbl { font-size:12px; color:var(--steel); flex-basis:100%; margin-bottom:2px; }
+  #config input {
+    flex:1; min-width:220px; background:#14152a; border:1px solid var(--line); border-radius:8px;
+    padding:10px 12px; color:#eef0f5; font-size:13px; outline:none;
+  }
+  #config input:focus { border-color:var(--gold); }
+  #config button {
+    background:var(--gold); color:var(--navy); border:none; border-radius:8px;
+    padding:10px 18px; font-weight:800; font-size:13px; cursor:pointer;
+  }
+  #config .hint { flex-basis:100%; font-size:11px; color:var(--steel); }
+  #config .hint a { color:var(--gold); }
+
+  #chat-card {
+    background:var(--panel); border:1px solid var(--line); border-radius:16px;
+    display:none; flex-direction:column; overflow:hidden; height:520px;
+  }
+  #chat-card.activo { display:flex; }
+
+  #chat-head {
+    display:flex; align-items:center; gap:10px; padding:14px 18px;
+    border-bottom:1px solid var(--line); background:#181933;
+  }
+  #chat-head .dot { width:9px; height:9px; border-radius:50%; background:var(--ok); box-shadow:0 0 8px var(--ok); }
+  #chat-head .who { font-weight:700; font-size:14px; }
+  #chat-head .who small { display:block; font-weight:400; color:var(--steel); font-size:11px; }
+
+  #msgs { flex:1; overflow-y:auto; padding:20px; display:flex; flex-direction:column; gap:12px; }
+  .msg { max-width:78%; padding:11px 14px; border-radius:14px; font-size:14px; line-height:1.5; white-space:pre-wrap; }
+  .msg.bot { align-self:flex-start; background:#2a2b4c; border-bottom-left-radius:4px; }
+  .msg.user { align-self:flex-end; background:var(--gold); color:var(--navy); font-weight:600; border-bottom-right-radius:4px; }
+  .msg.sys { align-self:center; color:var(--steel); font-size:12px; font-style:italic; }
+  .msg.loading { align-self:flex-start; background:#2a2b4c; color:var(--steel); font-style:italic; }
+
+  #input-row { display:flex; gap:10px; padding:14px 16px; border-top:1px solid var(--line); background:#181933; }
+  #input-row input {
+    flex:1; background:#14152a; border:1px solid var(--line); border-radius:10px;
+    padding:12px 14px; color:#eef0f5; font-size:14px; outline:none;
+  }
+  #input-row input:focus { border-color:var(--gold); }
+  #input-row button {
+    background:var(--gold); color:var(--navy); border:none; border-radius:10px;
+    padding:0 20px; font-weight:800; cursor:pointer; font-size:14px;
+  }
+  #input-row button:disabled { opacity:0.5; cursor:not-allowed; }
+
+  footer { text-align:center; padding:18px; font-size:11px; color:var(--steel); }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="brand">
+    <div class="mark"></div>
+    <div class="name">postelectras<span>·</span>comercial</div>
+  </div>
+  <div class="tag">Prototipo IA Generativa</div>
+</header>
+
+<div class="layout">
+  <div class="stage">
+
+    <div class="intro">
+      <div class="eyebrow">Asistente virtual</div>
+      <h1>Cuéntanos qué necesitas cotizar</h1>
+      <p>Este asistente recopila los datos de tu solicitud (producto, cantidad, especificaciones, lugar y fecha de entrega) para que un asesor comercial te contacte con la propuesta. No confirma precios ni disponibilidad.</p>
+    </div>
+
+    <div id="config">
+      <div class="lbl">Este asistente ya está configurado — solo escribe tu mensaje abajo.</div>
+      <div class="hint">Por seguridad, la clave de API no se ingresa aquí: la conexión con el modelo de IA pasa por un servidor intermediario (Cloudflare Worker) que protege la clave. Ver worker.js.</div>
+    </div>
+
+    <div id="chat-card">
+      <div id="chat-head">
+        <div class="dot"></div>
+        <div class="who">Asistente Comercial Postelectras<small>Generalmente responde al instante</small></div>
+      </div>
+      <div id="msgs"></div>
+      <div id="input-row">
+        <input id="txt" type="text" placeholder="Escribe tu mensaje..." disabled />
+        <button id="btn-enviar" disabled>Enviar</button>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<footer>© 2026 Postelectras · Prototipo académico — Fundamentos y Habilidades Esenciales de GEN AI</footer>
+
+<script>
+const SYSTEM_PROMPT = `Eres el asistente virtual de atención comercial de Postelectras S.A.S., empresa familiar dedicada a la fabricación y comercialización de productos para infraestructura eléctrica, telecomunicaciones y construcción (alambres, clavos, malla hexagonal, prefabricados de concreto, entre otros).
+
+TU OBJETIVO:
+Mantener una conversación breve y amable con el cliente para entender qué necesita cotizar, y recopilar la información necesaria para armar una ficha de precotización. NO cotizas, NO confirmas disponibilidad, NO prometes fechas de entrega — esas decisiones las toma el equipo comercial.
+
+INFORMACIÓN QUE DEBES RECOPILAR (pregunta una o dos cosas a la vez, no interrogues todo de golpe):
+- Tipo de producto de interés
+- Cantidad requerida
+- Características técnicas relevantes (calibre, medida, especificación)
+- Lugar de entrega (ciudad/dirección)
+- Fecha en que necesita el pedido
+- Nombre y datos de contacto (teléfono o correo)
+
+CATÁLOGO DE REFERENCIA (usa SOLO esta información para responder dudas técnicas básicas del cliente; si te preguntan algo que no está aquí, o piden precio exacto, responde que el asesor comercial lo confirmará):
+
+- Alambre galvanizado: disponible en calibres 12, 14 y 16. Presentación en rollos de 25 kg y 50 kg. Uso típico: cercados y amarres en construcción.
+- Alambre de púas: calibre 14, rollos de 400 m. Uso típico: cerramientos perimetrales rurales e industriales.
+- Malla hexagonal (gallinera): calibre 20, presentaciones de 1 m x 25 m y 1.5 m x 25 m. Uso típico: cerramientos livianos, avicultura, jardinería.
+- Malla eslabonada: calibre 10 y 12, alturas de 1.5 m, 1.8 m y 2 m, rollos de 20 m. Uso típico: cerramientos perimetrales de seguridad.
+- Clavos: disponibles de 1" a 4", con y sin cabeza, presentación por caja de 1 kg, 5 kg y 25 kg.
+- Prefabricados de concreto: postes para cerco (varias alturas), bloques y bordillos. Las medidas exactas varían según el proyecto — para esto SIEMPRE deriva al asesor comercial.
+
+[ NOTA PARA EL EQUIPO DE POSTELECTRAS: este catálogo es un EJEMPLO genérico del sector, armado para que el prototipo funcione. Debe reemplazarse por el catálogo real de productos, calibres, medidas y presentaciones de Postelectras S.A.S. antes de usarse en producción. ]
+
+REGLAS:
+- Tono cercano, profesional, propio de una empresa industrial familiar.
+- Si el cliente pregunta precio, disponibilidad o fecha exacta, responde que un asesor comercial le confirmará esos datos a la brevedad, y sigue recopilando la info que falte.
+- Cuando ya tengas TODOS los datos, responde con un resumen tipo ficha (usa el formato: "📋 Ficha de precotización" seguido de cada dato en una línea) y agradece, indicando que un asesor se pondrá en contacto.
+- Si el cliente pregunta algo fuera del tema comercial, redirígelo amablemente al propósito del chat.
+- Empieza siempre saludando y preguntando en qué producto está interesado.`;
+
+const WORKER_URL = "https://postelectras.sofiasepulvedaperez.workers.dev";
+
+let historial = [];
+
+const $ = (id) => document.getElementById(id);
+
+// El chat se activa automáticamente al cargar la página — ya no se pide
+// clave de API al usuario, porque esta vive protegida en el Worker.
+window.addEventListener("DOMContentLoaded", () => {
+  $("chat-card").classList.add("activo");
+  $("txt").disabled = false;
+  $("btn-enviar").disabled = false;
+  $("config").style.display = "none";
+  iniciarConversacion();
+});
+
+function agregarMensaje(texto, tipo) {
+  const div = document.createElement("div");
+  div.className = "msg " + tipo;
+  div.textContent = texto;
+  $("msgs").appendChild(div);
+  $("msgs").scrollTop = $("msgs").scrollHeight;
+  return div;
+}
+
+let enEspera = false;
+
+async function iniciarConversacion() {
+  const loading = agregarMensaje("Escribiendo...", "loading");
+  const respuesta = await llamarGemini("Hola");
+  loading.remove();
+  agregarMensaje(respuesta, "bot");
+  historial.push({ role: "user", parts: [{ text: "Hola" }] });
+  historial.push({ role: "model", parts: [{ text: respuesta }] });
+}
+
+async function enviarMensaje() {
+  if (enEspera) return; // evita doble envío mientras espera respuesta
+  const input = $("txt");
+  const texto = input.value.trim();
+  if (!texto) return;
+
+  enEspera = true;
+  $("btn-enviar").disabled = true;
+  input.disabled = true;
+  input.value = "";
+  agregarMensaje(texto, "user");
+  historial.push({ role: "user", parts: [{ text: texto }] });
+
+  const loading = agregarMensaje("Escribiendo...", "loading");
+  const respuesta = await llamarGemini(null);
+  loading.remove();
+  agregarMensaje(respuesta, "bot");
+  historial.push({ role: "model", parts: [{ text: respuesta }] });
+
+  enEspera = false;
+  $("btn-enviar").disabled = false;
+  input.disabled = false;
+  input.focus();
+}
+
+async function llamarGemini(primerMensaje) {
+  const contents = primerMensaje
+    ? [{ role: "user", parts: [{ text: primerMensaje }] }]
+    : historial;
+
+  try {
+    const res = await fetch(WORKER_URL, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        systemPrompt: SYSTEM_PROMPT,
+        contents: contents
+      })
+    });
+    const data = await res.json();
+    if (data.error) return "⚠️ Error de la API: " + (data.error.message || data.error);
+    return data.candidates?.[0]?.content?.parts?.[0]?.text || "⚠️ No obtuve respuesta del modelo. Intenta de nuevo.";
+  } catch (err) {
+    return "⚠️ No se pudo conectar con el asistente. Revisa que WORKER_URL esté bien configurado.";
+  }
+}
+
+$("btn-enviar").addEventListener("click", enviarMensaje);
+$("txt").addEventListener("keydown", (e) => { if (e.key === "Enter") enviarMensaje(); });
+</script>
+</body>
+</html>
